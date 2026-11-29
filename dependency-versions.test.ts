@@ -19,15 +19,15 @@ const bumpedDevDependencyTargetVersions: {
   packageName: string;
   targetVersion: string;
 }[] = [
-  { packageName: '@types/node', targetVersion: '26.6.5' },
+  { packageName: '@types/node', targetVersion: '26.6.6' },
   {
     packageName: '@typescript-eslint/eslint-plugin',
     targetVersion: '8.73.0',
   },
   { packageName: '@typescript-eslint/parser', targetVersion: '8.73.0' },
   { packageName: 'eslint', targetVersion: '10.15.0' },
-  { packageName: 'prettier', targetVersion: '3.9.10' },
-  { packageName: 'ts-jest', targetVersion: '29.4.14' },
+  { packageName: 'prettier', targetVersion: '3.10.1' },
+  { packageName: 'ts-jest', targetVersion: '29.4.15' },
 ];
 
 describe('package-lock.json resolved versions after dependency bump', () => {
