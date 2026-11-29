@@ -68,13 +68,14 @@ jobs:
           fi
           AUTH="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)"
           WORK="$RUNNER_TEMP/push-clone"
-          git -c http.extraheader="$AUTH" clone -q --depth 1 --branch "$BRANCH" "https://github.com/$GITHUB_REPOSITORY.git" "$WORK"
+          git clone -q --depth 1 --branch "$BRANCH" "https://github.com/$GITHUB_REPOSITORY.git" "$WORK"
           if [ -s "$P/format.patch" ]; then
             git -C "$WORK" apply --index "$P/format.patch"
             git -C "$WORK" -c core.hooksPath=/dev/null -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -q -m 'style: re-format / npm run fmt'
+            git -C "$WORK" -c http.extraheader="$AUTH" push -q origin "HEAD:refs/heads/$BRANCH"
           fi
           if [ -s "$P/build.patch" ]; then
             git -C "$WORK" apply --index "$P/build.patch"
             git -C "$WORK" -c core.hooksPath=/dev/null -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -q -m 'chore: re-build / npm run build'
+            git -C "$WORK" -c http.extraheader="$AUTH" push -q origin "HEAD:refs/heads/$BRANCH"
           fi
-          git -C "$WORK" -c http.extraheader="$AUTH" push -q origin "HEAD:refs/heads/$BRANCH"
