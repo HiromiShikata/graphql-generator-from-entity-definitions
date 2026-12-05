@@ -36,4 +36,5 @@ export type EntityPropertyDefinitionReferencedObject = {
   targetEntityDefinitionName: string;
   isUnique: boolean;
   isNullable: boolean;
+  isArray?: boolean;
 };
