@@ -227,22 +227,14 @@ union ${entity.name}ListResult =
       const queryOneParameters = entity.properties.filter(
         (p) =>
           p.name === 'id' ||
-          (p.isReference &&
-            p.isUnique &&
-            !p.isNullable &&
-            !p.isArray),
+          (p.isReference && p.isUnique && !p.isNullable && !p.isArray),
       );
-      const queryOneParameterNames =
-        queryOneParameters.length === 0 &&
-        entity.properties.some((p) => p.isReference && p.isArray === true)
-          ? ['id']
-          : queryOneParameters.map((p) => p.name);
       return `${
-        queryOneParameterNames.length === 0
+        queryOneParameters.length === 0
           ? ''
-          : queryOneParameterNames.length === 1
+          : queryOneParameters.length === 1
             ? `  ${this.uncapitalize(entity.name)}(${
-                queryOneParameterNames[0]
+                queryOneParameters[0].name
               }: ID!): ${entity.name}Result!\n`
             : `  ${this.uncapitalize(entity.name)}(${queryOneParameters
                 .map((p) => `${p.name}: ID`)
