@@ -98,9 +98,7 @@ ${this.generateMutation(
               : relatedProperty.isArray
                 ? `  ${this.uncapitalize(relatedEntity.name)}${this.capitalize(
                     relatedProperty.name.replace(/Ids?$/, ''),
-                  )}List: ${
-                    relatedEntity.name
-                  }ListResult!`
+                  )}List: ${relatedEntity.name}ListResult!`
                 : `  ${
                     relatedProperty.name.replace(/Id$/, '') !==
                     this.stringConvertor.camelCase(entity.name)
