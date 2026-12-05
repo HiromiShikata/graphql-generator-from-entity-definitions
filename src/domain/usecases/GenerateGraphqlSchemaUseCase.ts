@@ -99,7 +99,7 @@ ${this.generateMutation(
                 ? `  ${this.uncapitalize(relatedEntity.name)}${this.capitalize(
                     relatedProperty.name.replace(/Ids?$/, ''),
                   )}List: ${
-                    relatedProperty.targetEntityDefinitionName
+                    relatedEntity.name
                   }ListResult!`
                 : `  ${
                     relatedProperty.name.replace(/Id$/, '') !==
