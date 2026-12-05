@@ -1,9 +1,10 @@
 import { promises as fs } from 'fs';
+import { dirname } from 'path';
 import { FileRepository } from '../../domain/usecases/adapter-interfaces/FileRepository';
 
 export class FsFileRepository implements FileRepository {
   async save(path: string, content: string): Promise<void> {
-    const dir = path.split('/').slice(0, -1).join('/');
+    const dir = dirname(path);
     await fs.mkdir(dir, { recursive: true });
     await fs.writeFile(path, content);
   }

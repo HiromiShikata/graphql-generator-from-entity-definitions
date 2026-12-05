@@ -1470,6 +1470,124 @@ type Mutation {
       expect(mutation).toContain('  config: String');
       expect(mutation).not.toContain('  config: String!');
     });
+
+    it('should preserve the existing single non-null reference and non-array primitive mappings', () => {
+      const { useCase } = createUseCaseAndMockRepositories();
+      const entityDefinitions: EntityDefinition[] = [
+        {
+          name: 'Review',
+          properties: [
+            {
+              name: 'userId',
+              targetEntityDefinitionName: 'User',
+              isReference: true,
+              isUnique: false,
+              isNullable: false,
+            },
+            {
+              name: 'title',
+              propertyType: 'string',
+              isReference: false,
+              isUnique: false,
+              isNullable: false,
+              isArray: false,
+              acceptableValues: null,
+            },
+          ],
+        },
+      ];
+
+      const mutation = useCase.generateMutation(entityDefinitions, [], []);
+
+      expect(mutation).toContain('  userId: String!');
+      expect(mutation).toContain('  title: String!');
+    });
+
+    it('should use distinct source property names and nullability for reference inputs', () => {
+      const { useCase } = createUseCaseAndMockRepositories();
+      const entityDefinitions: EntityDefinition[] = [
+        {
+          name: 'Review',
+          properties: [
+            {
+              name: 'authorId',
+              targetEntityDefinitionName: 'User',
+              isReference: true,
+              isUnique: false,
+              isNullable: false,
+            },
+            {
+              name: 'reviewerId',
+              targetEntityDefinitionName: 'User',
+              isReference: true,
+              isUnique: false,
+              isNullable: true,
+            },
+          ],
+        },
+      ];
+
+      const mutation = useCase.generateMutation(entityDefinitions, [], []);
+
+      expect(mutation).toContain('  authorId: String!');
+      expect(mutation).toContain('  reviewerId: String');
+      expect(mutation).not.toContain('  reviewerId: String!');
+      expect(mutation).not.toContain('  userId: String!');
+    });
+
+    it('should emit array types for primitive and typedStruct mutation inputs', () => {
+      const { useCase } = createUseCaseAndMockRepositories();
+      const entityDefinitions: EntityDefinition[] = [
+        {
+          name: 'Review',
+          properties: [
+            {
+              name: 'labels',
+              propertyType: 'string',
+              isReference: false,
+              isUnique: false,
+              isNullable: false,
+              isArray: true,
+              acceptableValues: null,
+            },
+            {
+              name: 'statuses',
+              propertyType: 'string',
+              isReference: false,
+              isUnique: false,
+              isNullable: true,
+              isArray: true,
+              acceptableValues: ['Open', 'Closed'],
+            },
+            {
+              name: 'metadata',
+              propertyType: 'typedStruct',
+              structTypeName: 'Metadata',
+              isReference: false,
+              isUnique: false,
+              isNullable: false,
+              isArray: true,
+            },
+            {
+              name: 'optionalMetadata',
+              propertyType: 'typedStruct',
+              structTypeName: 'Metadata',
+              isReference: false,
+              isUnique: false,
+              isNullable: true,
+              isArray: true,
+            },
+          ],
+        },
+      ];
+
+      const mutation = useCase.generateMutation(entityDefinitions, [], []);
+
+      expect(mutation).toContain('  labels: [String!]!');
+      expect(mutation).toContain('  statuses: [ReviewStatusesType!]');
+      expect(mutation).toContain('  metadata: [String!]!');
+      expect(mutation).toContain('  optionalMetadata: [String!]');
+    });
   });
   describe('generateTypes', () => {
     it('should generate type definitions for all entity definitions', () => {
@@ -1596,6 +1714,92 @@ type UserBook {
       const typeDefs = useCase.generateTypes(entityWithTypedStruct);
       expect(typeDefs).toContain('  config: String');
       expect(typeDefs).not.toContain('  config: String!');
+    });
+
+    it('should preserve the existing single non-null reference and non-array primitive mappings', () => {
+      const { useCase } = createUseCaseAndMockRepositories();
+      const entityDefinitions: EntityDefinition[] = [
+        {
+          name: 'Review',
+          properties: [
+            {
+              name: 'userId',
+              targetEntityDefinitionName: 'User',
+              isReference: true,
+              isUnique: false,
+              isNullable: false,
+            },
+            {
+              name: 'title',
+              propertyType: 'string',
+              isReference: false,
+              isUnique: false,
+              isNullable: false,
+              isArray: false,
+              acceptableValues: null,
+            },
+          ],
+        },
+      ];
+
+      const typeDefs = useCase.generateTypes(entityDefinitions);
+
+      expect(typeDefs).toContain('  userId: String!');
+      expect(typeDefs).toContain('  title: String!');
+    });
+
+    it('should emit array types for primitive and typedStruct object properties', () => {
+      const { useCase } = createUseCaseAndMockRepositories();
+      const entityDefinitions: EntityDefinition[] = [
+        {
+          name: 'Review',
+          properties: [
+            {
+              name: 'labels',
+              propertyType: 'string',
+              isReference: false,
+              isUnique: false,
+              isNullable: false,
+              isArray: true,
+              acceptableValues: null,
+            },
+            {
+              name: 'statuses',
+              propertyType: 'string',
+              isReference: false,
+              isUnique: false,
+              isNullable: true,
+              isArray: true,
+              acceptableValues: ['Open', 'Closed'],
+            },
+            {
+              name: 'metadata',
+              propertyType: 'typedStruct',
+              structTypeName: 'Metadata',
+              isReference: false,
+              isUnique: false,
+              isNullable: false,
+              isArray: true,
+            },
+            {
+              name: 'optionalMetadata',
+              propertyType: 'typedStruct',
+              structTypeName: 'Metadata',
+              isReference: false,
+              isUnique: false,
+              isNullable: true,
+              isArray: true,
+            },
+          ],
+        },
+      ];
+
+      const typeDefs = useCase.generateTypes(entityDefinitions);
+
+      expect(typeDefs).toContain('  labels: [String!]!');
+      expect(typeDefs).toContain('  statuses: [ReviewStatusesType!]');
+      expect(typeDefs).toContain('  metadata: [String!]!');
+      expect(typeDefs).toContain('  optionalMetadata: [String!]');
     });
   });
   describe('generateErrorTypes', () => {
