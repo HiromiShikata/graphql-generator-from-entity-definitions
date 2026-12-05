@@ -1,4 +1,5 @@
 import { FsFileRepository } from './FsFileRepository';
+import { randomUUID } from 'crypto';
 
 describe('FsFileRepository', () => {
   const repository = new FsFileRepository();
@@ -23,5 +24,18 @@ describe('FsFileRepository', () => {
     await repository.save(`./tmp/newDir/testfile.txt`, content);
     const savedContent = await repository.read(`./tmp/newDir/testfile.txt`);
     expect(savedContent).toBe(content);
+  });
+
+  it('should save and read a file without a directory component', async () => {
+    const content = 'schema content';
+    const fileName = `schema-test-${randomUUID()}.graphql`;
+
+    try {
+      await repository.save(fileName, content);
+      const savedContent = await repository.read(fileName);
+      expect(savedContent).toBe(content);
+    } finally {
+      await repository.delete(fileName).catch(() => undefined);
+    }
   });
 });
