@@ -29,7 +29,9 @@ ${this.generateMutation(entityDefinitions, ignorePropertyNamesForCreation, ignor
                     const name = property.name;
                     let type;
                     if (property.isReference) {
-                        type = `String${property.isNullable ? '' : '!'}`;
+                        type = property.isArray
+                            ? `[String!]${property.isNullable ? '' : '!'}`
+                            : `String${property.isNullable ? '' : '!'}`;
                     }
                     else if (property.propertyType === 'Id' || name === 'id') {
                         type = 'ID!';
@@ -47,18 +49,25 @@ ${this.generateMutation(entityDefinitions, ignorePropertyNamesForCreation, ignor
                     }
                     properties.push(`  ${name}: ${type}`);
                     if (property.isReference) {
-                        properties.push(`  ${property.name.replace(/Id$/, '')}: ${property.targetEntityDefinitionName}Result!`);
+                        const resolvedPropertyName = property.isArray
+                            ? property.name.replace(/Ids?$/, '') + 'List'
+                            : property.name.replace(/Id$/, '');
+                        properties.push(`  ${resolvedPropertyName}: ${property.isArray
+                            ? `[${property.targetEntityDefinitionName}Result!]!`
+                            : `${property.targetEntityDefinitionName}Result!`}`);
                     }
                 }
                 const relatedEntities = entityDefinitions.flatMap((relatedEntity) => relatedEntity.properties
                     .filter((relatedProperty) => relatedProperty.isReference &&
                     relatedProperty.targetEntityDefinitionName === entity.name)
-                    .map((relatedProperty) => relatedProperty.isUnique
+                    .map((relatedProperty) => relatedProperty.isUnique && !relatedProperty.isArray
                     ? `  ${this.uncapitalize(relatedEntity.name)}: ${relatedEntity.name}`
-                    : `  ${relatedProperty.name.replace(/Id$/, '') !==
-                        this.stringConvertor.camelCase(entity.name)
-                        ? `${relatedProperty.name.replace(/Id$/, '')}${relatedEntity.name}`
-                        : this.uncapitalize(relatedEntity.name)}List: ${relatedEntity.name}ListResult!`));
+                    : relatedProperty.isArray
+                        ? `  ${this.uncapitalize(relatedEntity.name)}${this.capitalize(relatedProperty.name.replace(/Ids?$/, ''))}List: ${relatedProperty.targetEntityDefinitionName}ListResult!`
+                        : `  ${relatedProperty.name.replace(/Id$/, '') !==
+                            this.stringConvertor.camelCase(entity.name)
+                            ? `${relatedProperty.name.replace(/Id$/, '')}${relatedEntity.name}`
+                            : this.uncapitalize(relatedEntity.name)}List: ${relatedEntity.name}ListResult!`));
                 typeDefs.push(`type ${entity.name} {
 ${properties.join('\n')}${relatedEntities.length > 0 ? '\n' + relatedEntities.join('\n') : ``}
 }
@@ -131,17 +140,25 @@ union ${entity.name}ListResult =
                 resultTypes.push(resultType);
             }
             const queryMethods = entityDefinitions.map((entity) => {
-                const queryListParameter = entity.properties.find((p) => p.isReference && !p.isUnique)
+                const queryListParameter = entity.properties.find((p) => p.isReference && (!p.isUnique || p.isArray))
                     ? `(${entity.properties
-                        .filter((p) => p.isReference && !p.isUnique)
-                        .map((p) => `${p.name}: ID`)
+                        .filter((p) => p.isReference && (!p.isUnique || p.isArray === true))
+                        .map((p) => `${p.name}: ${p.isArray ? '[ID!]' : 'ID'}`)
                         .join(', ')})`
                     : ``;
-                const queryOneParameters = entity.properties.filter((p) => p.name === 'id' || (p.isReference && p.isUnique && !p.isNullable));
-                return `${queryOneParameters.length === 0
+                const queryOneParameters = entity.properties.filter((p) => p.name === 'id' ||
+                    (p.isReference &&
+                        p.isUnique &&
+                        !p.isNullable &&
+                        !p.isArray));
+                const queryOneParameterNames = queryOneParameters.length === 0 &&
+                    entity.properties.some((p) => p.isReference && p.isArray === true)
+                    ? ['id']
+                    : queryOneParameters.map((p) => p.name);
+                return `${queryOneParameterNames.length === 0
                     ? ''
-                    : queryOneParameters.length === 1
-                        ? `  ${this.uncapitalize(entity.name)}(${queryOneParameters[0].name}: ID!): ${entity.name}Result!\n`
+                    : queryOneParameterNames.length === 1
+                        ? `  ${this.uncapitalize(entity.name)}(${queryOneParameterNames[0]}: ID!): ${entity.name}Result!\n`
                         : `  ${this.uncapitalize(entity.name)}(${queryOneParameters
                             .map((p) => `${p.name}: ID`)
                             .join(', ')}): ${entity.name}Result!\n`}  ${this.uncapitalize(entity.name)}List${queryListParameter}: ${entity.name}ListResult!`;
@@ -185,7 +202,10 @@ ${errorTypes.join('\n')}`;
                 const uncapitalizedEntityName = this.uncapitalize(entity.name);
                 const generateLineForPropertyFromEntityPropertyDefinition = (property) => {
                     if (property.isReference) {
-                        return `  ${property.name}: String${property.isNullable ? '' : '!'}`;
+                        const type = property.isArray
+                            ? `[String!]${property.isNullable ? '' : '!'}`
+                            : `String${property.isNullable ? '' : '!'}`;
+                        return `  ${property.name}: ${type}`;
                     }
                     else if (property.propertyType === 'Id' || property.name === 'id') {
                         return '  id: ID!';
