@@ -1588,6 +1588,38 @@ type Mutation {
       expect(mutation).toContain('  metadata: [String!]!');
       expect(mutation).toContain('  optionalMetadata: [String!]');
     });
+
+    it('should emit array types for reference mutation inputs with their declared nullability', () => {
+      const { useCase } = createUseCaseAndMockRepositories();
+      const entityDefinitions = [
+        {
+          name: 'Team',
+          properties: [
+            {
+              name: 'memberUserIds',
+              targetEntityDefinitionName: 'User',
+              isReference: true,
+              isUnique: false,
+              isNullable: false,
+              isArray: true,
+            },
+            {
+              name: 'optionalMemberUserIds',
+              targetEntityDefinitionName: 'User',
+              isReference: true,
+              isUnique: false,
+              isNullable: true,
+              isArray: true,
+            },
+          ],
+        },
+      ] as unknown as EntityDefinition[];
+
+      const mutation = useCase.generateMutation(entityDefinitions, [], []);
+
+      expect(mutation).toContain('  memberUserIds: [String!]!');
+      expect(mutation).toContain('  optionalMemberUserIds: [String!]');
+    });
   });
   describe('generateTypes', () => {
     it('should generate type definitions for all entity definitions', () => {
@@ -1800,6 +1832,49 @@ type UserBook {
       expect(typeDefs).toContain('  statuses: [ReviewStatusesType!]');
       expect(typeDefs).toContain('  metadata: [String!]!');
       expect(typeDefs).toContain('  optionalMetadata: [String!]');
+    });
+
+    it('should emit array reference fields and a list resolved field without duplicates', () => {
+      const { useCase } = createUseCaseAndMockRepositories();
+      const entityDefinitions = [
+        {
+          name: 'User',
+          properties: [],
+        },
+        {
+          name: 'Team',
+          properties: [
+            {
+              name: 'memberUserIds',
+              targetEntityDefinitionName: 'User',
+              isReference: true,
+              isUnique: false,
+              isNullable: false,
+              isArray: true,
+            },
+            {
+              name: 'optionalMemberUserIds',
+              targetEntityDefinitionName: 'User',
+              isReference: true,
+              isUnique: false,
+              isNullable: true,
+              isArray: true,
+            },
+          ],
+        },
+      ] as unknown as EntityDefinition[];
+
+      const typeDefs = useCase.generateTypes(entityDefinitions);
+
+      expect(findDuplicateFieldNames(typeDefs)).toEqual([]);
+      expect(typeDefs).toContain('  memberUserIds: [String!]!');
+      expect(typeDefs).toContain('  optionalMemberUserIds: [String!]');
+      expect(typeDefs).toContain('  memberUserList: [UserResult!]!');
+      expect(typeDefs).toContain('  optionalMemberUserList: [UserResult!]!');
+      expect(typeDefs).toContain('  teamMemberUserList: UserListResult!');
+      expect(typeDefs).not.toContain('  memberUserIds: UserResult!');
+      expect(typeDefs).not.toContain('  optionalMemberUserIds: UserResult!');
+      expect(typeDefs).not.toContain('  userTeamList: TeamListResult!');
     });
   });
   describe('generateErrorTypes', () => {
@@ -2062,6 +2137,33 @@ type Query {
 
       expect(queryDefs.trim()).toEqual(expectedQueryDefs.trim());
     });
+
+    it('should use array references as list query parameters and never as queryOne parameters', () => {
+      const { useCase } = createUseCaseAndMockRepositories();
+      const entityDefinitions: EntityDefinition[] = [
+        {
+          name: 'Team',
+          properties: [
+            {
+              name: 'memberUserIds',
+              targetEntityDefinitionName: 'User',
+              isReference: true,
+              isUnique: false,
+              isNullable: false,
+              isArray: true,
+            },
+          ],
+        },
+      ] as unknown as EntityDefinition[];
+
+      const queryDefs = useCase.generateQuery(entityDefinitions);
+
+      expect(queryDefs).toContain(
+        '  teamList(memberUserIds: [ID!]): TeamListResult!',
+      );
+      expect(queryDefs).toContain('  team(id: ID!): TeamResult!');
+      expect(queryDefs).not.toContain('team(memberUserIds:');
+    });
   });
 
   describe('mapToGraphQLType', () => {
@@ -2202,6 +2304,34 @@ type Query {
       entityDefinitionRepository,
       useCase,
     };
+  };
+
+  const findDuplicateFieldNames = (schema: string): string[] => {
+    const duplicateFieldNames: string[] = [];
+    const typeDefinitionPattern =
+      /(?:^|\n)(?:type|input) (\w+)[^{]*\{([\s\S]*?)\n\}/g;
+    let typeDefinitionMatch: RegExpExecArray | null;
+
+    while (
+      (typeDefinitionMatch = typeDefinitionPattern.exec(schema)) !== null
+    ) {
+      const fieldNames = new Set<string>();
+      const fieldNamePattern = /^\s{2}(\w+)(?:\([^)]*\))?\s*:/gm;
+      let fieldNameMatch: RegExpExecArray | null;
+
+      while (
+        (fieldNameMatch = fieldNamePattern.exec(typeDefinitionMatch[2])) !==
+        null
+      ) {
+        const fieldName = fieldNameMatch[1];
+        if (fieldNames.has(fieldName)) {
+          duplicateFieldNames.push(`${typeDefinitionMatch[1]}.${fieldName}`);
+        }
+        fieldNames.add(fieldName);
+      }
+    }
+
+    return duplicateFieldNames;
   };
 
   const createMockFileRepository = () => {
