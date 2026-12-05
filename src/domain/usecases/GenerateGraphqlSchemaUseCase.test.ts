@@ -1871,7 +1871,8 @@ type UserBook {
       expect(typeDefs).toContain('  optionalMemberUserIds: [String!]');
       expect(typeDefs).toContain('  memberUserList: [UserResult!]!');
       expect(typeDefs).toContain('  optionalMemberUserList: [UserResult!]!');
-      expect(typeDefs).toContain('  teamMemberUserList: UserListResult!');
+      expect(typeDefs).toContain('  teamMemberUserList: TeamListResult!');
+      expect(typeDefs).not.toContain('  teamMemberUserList: UserListResult!');
       expect(typeDefs).not.toContain('  memberUserIds: UserResult!');
       expect(typeDefs).not.toContain('  optionalMemberUserIds: UserResult!');
       expect(typeDefs).not.toContain('  userTeamList: TeamListResult!');
