@@ -35,12 +35,15 @@ ${this.generateMutation(entityDefinitions, ignorePropertyNamesForCreation, ignor
                         type = 'ID!';
                     }
                     else if (property.propertyType === 'typedStruct') {
-                        type = `String${property.isNullable ? '' : '!'}`;
+                        type = property.isArray
+                            ? `[String!]${property.isNullable ? '' : '!'}`
+                            : `String${property.isNullable ? '' : '!'}`;
                     }
                     else {
-                        type =
-                            this.mapToGraphQLType(entity, property) +
-                                (property.isNullable ? '' : '!');
+                        const graphQLType = this.mapToGraphQLType(entity, property);
+                        type = property.isArray
+                            ? `[${graphQLType}!]${property.isNullable ? '' : '!'}`
+                            : `${graphQLType}${property.isNullable ? '' : '!'}`;
                     }
                     properties.push(`  ${name}: ${type}`);
                     if (property.isReference) {
@@ -182,17 +185,23 @@ ${errorTypes.join('\n')}`;
                 const uncapitalizedEntityName = this.uncapitalize(entity.name);
                 const generateLineForPropertyFromEntityPropertyDefinition = (property) => {
                     if (property.isReference) {
-                        return `  ${this.uncapitalize(property.targetEntityDefinitionName)}Id: String!`;
+                        return `  ${property.name}: String${property.isNullable ? '' : '!'}`;
                     }
                     else if (property.propertyType === 'Id' || property.name === 'id') {
                         return '  id: ID!';
                     }
                     else if (property.propertyType === 'typedStruct') {
-                        return `  ${property.name}: String${property.isNullable ? '' : '!'}`;
+                        const type = property.isArray
+                            ? `[String!]${property.isNullable ? '' : '!'}`
+                            : `String${property.isNullable ? '' : '!'}`;
+                        return `  ${property.name}: ${type}`;
                     }
                     else {
-                        return (`  ${property.name}: ${this.mapToGraphQLType(entity, property)}` +
-                            (property.isNullable ? '' : '!'));
+                        const graphQLType = this.mapToGraphQLType(entity, property);
+                        const type = property.isArray
+                            ? `[${graphQLType}!]${property.isNullable ? '' : '!'}`
+                            : `${graphQLType}${property.isNullable ? '' : '!'}`;
+                        return `  ${property.name}: ${type}`;
                     }
                 };
                 const propertiesForCreation = entity.properties

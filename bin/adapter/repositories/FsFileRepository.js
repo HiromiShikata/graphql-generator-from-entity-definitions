@@ -2,9 +2,10 @@
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.FsFileRepository = void 0;
 const fs_1 = require("fs");
+const path_1 = require("path");
 class FsFileRepository {
     async save(path, content) {
-        const dir = path.split('/').slice(0, -1).join('/');
+        const dir = (0, path_1.dirname)(path);
         await fs_1.promises.mkdir(dir, { recursive: true });
         await fs_1.promises.writeFile(path, content);
     }
