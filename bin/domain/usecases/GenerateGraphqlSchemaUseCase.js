@@ -147,18 +147,11 @@ union ${entity.name}ListResult =
                         .join(', ')})`
                     : ``;
                 const queryOneParameters = entity.properties.filter((p) => p.name === 'id' ||
-                    (p.isReference &&
-                        p.isUnique &&
-                        !p.isNullable &&
-                        !p.isArray));
-                const queryOneParameterNames = queryOneParameters.length === 0 &&
-                    entity.properties.some((p) => p.isReference && p.isArray === true)
-                    ? ['id']
-                    : queryOneParameters.map((p) => p.name);
-                return `${queryOneParameterNames.length === 0
+                    (p.isReference && p.isUnique && !p.isNullable && !p.isArray));
+                return `${queryOneParameters.length === 0
                     ? ''
-                    : queryOneParameterNames.length === 1
-                        ? `  ${this.uncapitalize(entity.name)}(${queryOneParameterNames[0]}: ID!): ${entity.name}Result!\n`
+                    : queryOneParameters.length === 1
+                        ? `  ${this.uncapitalize(entity.name)}(${queryOneParameters[0].name}: ID!): ${entity.name}Result!\n`
                         : `  ${this.uncapitalize(entity.name)}(${queryOneParameters
                             .map((p) => `${p.name}: ID`)
                             .join(', ')}): ${entity.name}Result!\n`}  ${this.uncapitalize(entity.name)}List${queryListParameter}: ${entity.name}ListResult!`;
