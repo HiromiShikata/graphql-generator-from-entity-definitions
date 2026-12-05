@@ -63,7 +63,7 @@ ${this.generateMutation(entityDefinitions, ignorePropertyNamesForCreation, ignor
                     .map((relatedProperty) => relatedProperty.isUnique && !relatedProperty.isArray
                     ? `  ${this.uncapitalize(relatedEntity.name)}: ${relatedEntity.name}`
                     : relatedProperty.isArray
-                        ? `  ${this.uncapitalize(relatedEntity.name)}${this.capitalize(relatedProperty.name.replace(/Ids?$/, ''))}List: ${relatedProperty.targetEntityDefinitionName}ListResult!`
+                        ? `  ${this.uncapitalize(relatedEntity.name)}${this.capitalize(relatedProperty.name.replace(/Ids?$/, ''))}List: ${relatedEntity.name}ListResult!`
                         : `  ${relatedProperty.name.replace(/Id$/, '') !==
                             this.stringConvertor.camelCase(entity.name)
                             ? `${relatedProperty.name.replace(/Id$/, '')}${relatedEntity.name}`
