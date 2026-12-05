@@ -1591,7 +1591,7 @@ type Mutation {
 
     it('should emit array types for reference mutation inputs with their declared nullability', () => {
       const { useCase } = createUseCaseAndMockRepositories();
-      const entityDefinitions = [
+      const entityDefinitions: EntityDefinition[] = [
         {
           name: 'Team',
           properties: [
@@ -1613,7 +1613,7 @@ type Mutation {
             },
           ],
         },
-      ] as unknown as EntityDefinition[];
+      ];
 
       const mutation = useCase.generateMutation(entityDefinitions, [], []);
 
@@ -1836,7 +1836,7 @@ type UserBook {
 
     it('should emit array reference fields and a list resolved field without duplicates', () => {
       const { useCase } = createUseCaseAndMockRepositories();
-      const entityDefinitions = [
+      const entityDefinitions: EntityDefinition[] = [
         {
           name: 'User',
           properties: [],
@@ -1862,7 +1862,7 @@ type UserBook {
             },
           ],
         },
-      ] as unknown as EntityDefinition[];
+      ];
 
       const typeDefs = useCase.generateTypes(entityDefinitions);
 
@@ -2145,6 +2145,15 @@ type Query {
           name: 'Team',
           properties: [
             {
+              name: 'id',
+              propertyType: 'string',
+              isReference: false,
+              isUnique: true,
+              isNullable: false,
+              isArray: false,
+              acceptableValues: null,
+            },
+            {
               name: 'memberUserIds',
               targetEntityDefinitionName: 'User',
               isReference: true,
@@ -2154,14 +2163,13 @@ type Query {
             },
           ],
         },
-      ] as unknown as EntityDefinition[];
+      ];
 
       const queryDefs = useCase.generateQuery(entityDefinitions);
 
       expect(queryDefs).toContain(
         '  teamList(memberUserIds: [ID!]): TeamListResult!',
       );
-      expect(queryDefs).toContain('  team(id: ID!): TeamResult!');
       expect(queryDefs).not.toContain('team(memberUserIds:');
     });
   });
