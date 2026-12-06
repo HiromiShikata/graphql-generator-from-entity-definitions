@@ -19,13 +19,13 @@ const bumpedDevDependencyTargetVersions: {
   packageName: string;
   targetVersion: string;
 }[] = [
-  { packageName: '@types/node', targetVersion: '26.6.6' },
+  { packageName: '@types/node', targetVersion: '26.6.11' },
   {
     packageName: '@typescript-eslint/eslint-plugin',
-    targetVersion: '8.73.0',
+    targetVersion: '8.74.0',
   },
-  { packageName: '@typescript-eslint/parser', targetVersion: '8.73.0' },
-  { packageName: 'eslint', targetVersion: '10.15.0' },
+  { packageName: '@typescript-eslint/parser', targetVersion: '8.74.0' },
+  { packageName: 'eslint', targetVersion: '10.16.0' },
   { packageName: 'prettier', targetVersion: '3.10.1' },
   { packageName: 'ts-jest', targetVersion: '29.4.15' },
 ];
