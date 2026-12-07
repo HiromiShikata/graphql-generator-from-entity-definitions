@@ -45,6 +45,9 @@ const isWithinRange = (
 const isVulnerableMinimatchVersion = (version: string): boolean =>
   isWithinRange(version, [7, 0, 0], [11, 0, 1]);
 
+const isVulnerableMinimatchVersionGhsa3924 = (version: string): boolean =>
+  isWithinRange(version, [11, 0, 8], [11, 0, 10]);
+
 const isVulnerableGlobVersion = (version: string): boolean =>
   isWithinRange(version, [9, 0, 0], [14, 0, 2]);
 
@@ -97,6 +100,22 @@ describe('package-lock.json minimatch resolved versions (GHSA-g3hv-75wg-m249)', 
         packageKey,
         version,
         isVulnerable: isVulnerableMinimatchVersion(version),
+      }).toEqual({
+        packageKey,
+        version,
+        isVulnerable: false,
+      });
+    });
+  });
+});
+
+describe('package-lock.json minimatch resolved versions (GHSA-3924-r96c-gp9w)', () => {
+  it('does not resolve minimatch to a version vulnerable to GHSA-3924-r96c-gp9w (>= 11.0.8, < 11.0.10), outside the bundled npm package', () => {
+    minimatchEntries.forEach(({ packageKey, version }) => {
+      expect({
+        packageKey,
+        version,
+        isVulnerable: isVulnerableMinimatchVersionGhsa3924(version),
       }).toEqual({
         packageKey,
         version,
