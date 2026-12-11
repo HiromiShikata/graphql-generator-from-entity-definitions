@@ -178,3 +178,12 @@ reports
 *.orig
 *.rej
 tmp
+
+# Private keys and environment files
+.env.*
+!.env.example
+!.env.sample
+*.pem
+*.key
+*.p12
+*.jks
