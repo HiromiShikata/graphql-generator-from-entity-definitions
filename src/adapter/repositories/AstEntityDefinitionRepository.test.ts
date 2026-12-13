@@ -48,6 +48,7 @@ describe('AstEntityDefinitionRepository', () => {
               propertyType: 'Date',
             },
             {
+              isArray: false,
               isNullable: true,
               isReference: true,
               isUnique: false,
