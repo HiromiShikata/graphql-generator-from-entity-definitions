@@ -26,7 +26,7 @@ const bumpedDevDependencyTargetVersions: {
   },
   { packageName: '@typescript-eslint/parser', targetVersion: '8.74.0' },
   { packageName: 'eslint', targetVersion: '10.16.0' },
-  { packageName: 'prettier', targetVersion: '3.10.1' },
+  { packageName: 'prettier', targetVersion: '3.10.2' },
   { packageName: 'ts-jest', targetVersion: '29.4.15' },
 ];
 
