@@ -34,13 +34,17 @@ jobs:
       - run: git switch -c "$BRANCH_NAME"
         env:
           BRANCH_NAME: ${{ github.head_ref }}
+      # Use a local mirror as the repository URL because the dry run needs no push permission.
+      # This keeps authentication entirely inside the runner.
       - name: Semantic Release Dry Run
         id: semantic
         env:
           BRANCH_NAME: ${{ github.head_ref }}
         run: |
           set -euo pipefail
-          OUTPUT=$(env -u GITHUB_ACTIONS -u GITHUB_REF npx semantic-release --dry-run --branches "$BRANCH_NAME" --plugins @semantic-release/commit-analyzer @semantic-release/release-notes-generator)
+          MIRROR="$RUNNER_TEMP/release-dry-run-remote.git"
+          git clone --bare --quiet "$PWD" "$MIRROR"
+          OUTPUT=$(env -u GITHUB_ACTIONS -u GITHUB_REF npx semantic-release --dry-run --branches "$BRANCH_NAME" --repository-url "$MIRROR" --plugins @semantic-release/commit-analyzer @semantic-release/release-notes-generator)
           printf '%s\n' "$OUTPUT"
           RELEASE_NOTES=$(printf '%s\n' "$OUTPUT" | grep "Release note for version" -A30 || echo "(nothing)")
           {
