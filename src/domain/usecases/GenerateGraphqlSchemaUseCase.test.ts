@@ -1000,6 +1000,96 @@ type Mutation {
         expectedSchema.trim(),
       );
     });
+
+    it('should reject and skip saving when generated field names collide', async () => {
+      const collisionCases: Array<{
+        entityDefinitions: EntityDefinition[];
+        expectedErrorSubstring: string;
+        expectedFieldName: string;
+      }> = [
+        {
+          entityDefinitions: [
+            { name: 'Alpha', properties: [] },
+            { name: 'Beta', properties: [] },
+            {
+              name: 'Team',
+              properties: [
+                {
+                  name: 'userIds',
+                  targetEntityDefinitionName: 'Alpha',
+                  isReference: true,
+                  isUnique: false,
+                  isNullable: false,
+                  isArray: true,
+                },
+                {
+                  name: 'userId',
+                  targetEntityDefinitionName: 'Beta',
+                  isReference: true,
+                  isUnique: false,
+                  isNullable: false,
+                  isArray: true,
+                },
+              ],
+            },
+          ],
+          expectedErrorSubstring: 'Team',
+          expectedFieldName: 'userList',
+        },
+        {
+          entityDefinitions: [
+            { name: 'User', properties: [] },
+            {
+              name: 'Team',
+              properties: [
+                {
+                  name: 'userId',
+                  targetEntityDefinitionName: 'User',
+                  isReference: true,
+                  isUnique: false,
+                  isNullable: false,
+                  isArray: false,
+                },
+                {
+                  name: 'user',
+                  propertyType: 'string',
+                  isReference: false,
+                  isUnique: false,
+                  isNullable: false,
+                  isArray: false,
+                  acceptableValues: null,
+                },
+              ],
+            },
+          ],
+          expectedErrorSubstring: 'Team',
+          expectedFieldName: 'user',
+        },
+      ];
+
+      for (const collisionCase of collisionCases) {
+        const { entityDefinitionRepository, fileRepository, useCase } =
+          createUseCaseAndMockRepositories();
+        entityDefinitionRepository.find.mockResolvedValue(
+          collisionCase.entityDefinitions,
+        );
+
+        const runPromise = useCase.run(
+          '/path/to/domain/entities',
+          ignorePropertyNamesForCreation,
+          ignorePropertyNamesForUpdate,
+          '/path/to/output/schema.graphql',
+        );
+
+        await expect(runPromise).rejects.toThrow(
+          collisionCase.expectedErrorSubstring,
+        );
+        await expect(runPromise).rejects.toThrow(
+          collisionCase.expectedFieldName,
+        );
+        expect(fileRepository.save).not.toHaveBeenCalled();
+      }
+    });
   });
   describe('generateMutation', () => {
     it('should generate type definitions for all entity definitions', () => {
