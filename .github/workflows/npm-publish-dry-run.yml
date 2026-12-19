@@ -39,7 +39,7 @@ jobs:
           BRANCH_NAME: ${{ github.head_ref }}
         run: |
           set -euo pipefail
-          OUTPUT=$(npx semantic-release --branches "$BRANCH_NAME" --dry-run)
+          OUTPUT=$(npx semantic-release --branches "$BRANCH_NAME" --dry-run --no-ci)
           RELEASE_NOTES=$(printf '%s\n' "$OUTPUT" | grep "Release note for version" -A3 || echo "(nothing)")
           echo "::set-output name=notes::$RELEASE_NOTES"
 
