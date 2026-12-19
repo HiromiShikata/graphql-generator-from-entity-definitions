@@ -46,9 +46,16 @@ ${this.generateMutation(
 
     for (const entity of entityDefinitions) {
       const properties: string[] = [];
+      const generatedFieldNames = new Set<string>();
 
       for (const property of entity.properties) {
         const name = property.name;
+        if (generatedFieldNames.has(name)) {
+          throw new Error(
+            `Entity "${entity.name}" generates duplicate GraphQL field "${name}"; rename the properties that map to it`,
+          );
+        }
+        generatedFieldNames.add(name);
         let type: string;
         if (property.isReference) {
           type = property.isArray
@@ -71,6 +78,12 @@ ${this.generateMutation(
           const resolvedPropertyName = property.isArray
             ? property.name.replace(/Ids?$/, '') + 'List'
             : property.name.replace(/Id$/, '');
+          if (generatedFieldNames.has(resolvedPropertyName)) {
+            throw new Error(
+              `Entity "${entity.name}" generates duplicate GraphQL field "${resolvedPropertyName}"; rename the properties that map to it`,
+            );
+          }
+          generatedFieldNames.add(resolvedPropertyName);
           properties.push(
             `  ${resolvedPropertyName}: ${
               property.isArray
