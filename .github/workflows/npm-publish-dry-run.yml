@@ -37,6 +37,7 @@ jobs:
         id: semantic
         env:
           BRANCH_NAME: ${{ github.head_ref }}
+          GITHUB_REF: refs/heads/${{ github.head_ref }}
         run: |
           set -euo pipefail
           OUTPUT=$(npx semantic-release --branches "$BRANCH_NAME" --dry-run --no-ci)
