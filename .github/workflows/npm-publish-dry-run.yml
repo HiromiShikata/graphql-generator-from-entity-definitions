@@ -40,7 +40,7 @@ jobs:
         run: |
           set -euo pipefail
           OUTPUT=$(npx semantic-release --branches "$BRANCH_NAME" --dry-run)
-          RELEASE_NOTES=$(printf '%s\n' "$OUTPUT" | grep "release notes:" -A3 || true)
+          RELEASE_NOTES=$(printf '%s\n' "$OUTPUT" | grep "release notes:" -A3 || echo "(nothing)")
           echo "::set-output name=notes::$RELEASE_NOTES"
 
       - name: Comment PR
