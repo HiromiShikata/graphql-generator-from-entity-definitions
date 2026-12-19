@@ -44,7 +44,7 @@ jobs:
           set -euo pipefail
           MIRROR="$RUNNER_TEMP/release-dry-run-remote.git"
           git clone --bare --quiet "$PWD" "$MIRROR"
-          OUTPUT=$(env -u GITHUB_ACTIONS -u GITHUB_REF npx semantic-release --dry-run --branches "$BRANCH_NAME" --repository-url "$MIRROR" --plugins @semantic-release/commit-analyzer @semantic-release/release-notes-generator)
+          OUTPUT=$(env -u GITHUB_ACTIONS -u GITHUB_REF npx semantic-release --dry-run --branches "$BRANCH_NAME" --repository-url "file://$MIRROR" --plugins @semantic-release/commit-analyzer @semantic-release/release-notes-generator)
           printf '%s\n' "$OUTPUT"
           RELEASE_NOTES=$(printf '%s\n' "$OUTPUT" | grep "Release note for version" -A30 || echo "(nothing)")
           {
