@@ -40,8 +40,13 @@ jobs:
         run: |
           set -euo pipefail
           OUTPUT=$(npx semantic-release --branches "$BRANCH_NAME" --dry-run --no-ci)
+          printf '%s\n' "$OUTPUT"
           RELEASE_NOTES=$(printf '%s\n' "$OUTPUT" | grep "Release note for version" -A3 || echo "(nothing)")
-          echo "::set-output name=notes::$RELEASE_NOTES"
+          {
+            echo 'notes<<NOTES_EOF'
+            printf '%s\n' "$RELEASE_NOTES"
+            echo 'NOTES_EOF'
+          } >> "$GITHUB_OUTPUT"
 
       - name: Comment PR
         uses: thollander/actions-comment-pull-request@24bffb9b452ba05a4f3f77933840a6a841d1b32b # v3.0.1
