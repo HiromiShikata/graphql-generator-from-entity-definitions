@@ -19,6 +19,7 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          fetch-depth: 0
           persist-credentials: false
 
       - name: Setup Node.js
@@ -29,16 +30,23 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      - run: git switch -c main
+      - run: git switch -c "$BRANCH_NAME"
+        env:
+          BRANCH_NAME: ${{ github.head_ref }}
       - name: Semantic Release Dry Run
         id: semantic
         env:
           BRANCH_NAME: ${{ github.head_ref }}
         run: |
           set -euo pipefail
-          OUTPUT=$(npx semantic-release --branches "$BRANCH_NAME" --dry-run)
-          RELEASE_NOTES=$(printf '%s\n' "$OUTPUT" | grep "release notes:" -A3 || echo "(nothing)")
-          echo "::set-output name=notes::$RELEASE_NOTES"
+          OUTPUT=$(env -u GITHUB_ACTIONS -u GITHUB_REF npx semantic-release --dry-run --branches "$BRANCH_NAME" --plugins @semantic-release/commit-analyzer @semantic-release/release-notes-generator)
+          printf '%s\n' "$OUTPUT"
+          RELEASE_NOTES=$(printf '%s\n' "$OUTPUT" | grep "Release note for version" -A30 || echo "(nothing)")
+          {
+            echo 'notes<<NOTES_EOF'
+            printf '%s\n' "$RELEASE_NOTES"
+            echo 'NOTES_EOF'
+          } >> "$GITHUB_OUTPUT"
 
       - name: Comment PR
         uses: thollander/actions-comment-pull-request@24bffb9b452ba05a4f3f77933840a6a841d1b32b # v3.0.1
