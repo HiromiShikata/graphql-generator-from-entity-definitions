@@ -187,3 +187,4 @@ tmp
 *.key
 *.p12
 *.jks
+*.keystore
