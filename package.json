@@ -74,16 +74,16 @@
     },
     "test-exclude": {
       "minimatch": "^11.0.21",
-      "glob": "^15.0.9"
+      "glob": "^15.0.10"
     },
     "@jest/reporters": {
-      "glob": "^15.0.9"
+      "glob": "^15.0.10"
     },
     "jest-config": {
-      "glob": "^15.0.9"
+      "glob": "^15.0.10"
     },
     "jest-runtime": {
-      "glob": "^15.0.9"
+      "glob": "^15.0.10"
     }
   }
 }
