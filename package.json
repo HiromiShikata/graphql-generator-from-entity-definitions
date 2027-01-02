@@ -67,23 +67,23 @@
   },
   "overrides": {
     "ast-to-entity-definitions": {
-      "minimatch": "^11.0.21"
+      "minimatch": "^11.0.27"
     },
     "@ts-morph/common": {
-      "minimatch": "^11.0.21"
+      "minimatch": "^11.0.27"
     },
     "test-exclude": {
-      "minimatch": "^11.0.21",
-      "glob": "^15.0.10"
+      "minimatch": "^11.0.27",
+      "glob": "^15.0.15"
     },
     "@jest/reporters": {
-      "glob": "^15.0.10"
+      "glob": "^15.0.15"
     },
     "jest-config": {
-      "glob": "^15.0.10"
+      "glob": "^15.0.15"
     },
     "jest-runtime": {
-      "glob": "^15.0.10"
+      "glob": "^15.0.15"
     }
   }
 }
